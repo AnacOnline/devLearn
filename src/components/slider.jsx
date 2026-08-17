@@ -1,119 +1,170 @@
-import React, { useEffect, useRef } from "react";
+import { useState } from "react";
 import "../Slider.css";
 
+const quizData = [
+  {
+    id: "html",
+    title: "Quiz HTML5",
+    badge: "Structure",
+    question: "Quelle balise HTML5 est sémantiquement recommandée pour regrouper des liens de navigation ?",
+    options: ["<section>", "<nav>", "<header>", "<menu>"],
+    answerIndex: 1,
+    explanation: "La balise <nav> indique expressément aux navigateurs et aux lecteurs d'écran qu'il s'agit d'une zone de navigation.",
+  },
+  {
+    id: "css",
+    title: "Quiz CSS3",
+    badge: "Flexbox",
+    question: "Quelle propriété CSS permet de centrer un élément enfant le long de l'axe transversal dans un conteneur flex ?",
+    options: ["justify-content: center", "align-items: center", "align-content: center", "text-align: center"],
+    answerIndex: 1,
+    explanation: "Dans un conteneur flexbox, 'align-items' aligne les éléments sur l'axe secondaire (transversal) tandis que 'justify-content' contrôle l'axe principal.",
+  },
+  {
+    id: "js",
+    title: "Quiz JavaScript",
+    badge: "ES6+",
+    question: "Quelle est la sortie de console.log(typeof NaN) en JavaScript moderne ?",
+    options: ["'undefined'", "'nan'", "'number'", "'object'"],
+    answerIndex: 2,
+    explanation: "Bien que NaN signifie 'Not-a-Number', son type primitif sous la norme IEEE 754 en JavaScript est 'number'.",
+  },
+];
 
 const Slider = () => {
-  const tabsRef = useRef([]);
-  const contentsRef = useRef([]);
-  const welcomeMessageRef = useRef(null);
-  const sliderRef = useRef(null);
+  const [activeTabIndex, setActiveTabIndex] = useState(0);
+  const [selectedAnswers, setSelectedAnswers] = useState({});
+  const [feedback, setFeedback] = useState({});
 
-  useEffect(() => {
-    const tabs = tabsRef.current;
-    const contents = contentsRef.current;
-    const welcomeMessage = welcomeMessageRef.current;
-    const slider = sliderRef.current;
+  const handleSelectOption = (tabIdx, optionIdx) => {
+    const isCorrect = optionIdx === quizData[tabIdx].answerIndex;
+    setSelectedAnswers((prev) => ({ ...prev, [tabIdx]: optionIdx }));
+    setFeedback((prev) => ({
+      ...prev,
+      [tabIdx]: {
+        isCorrect,
+        message: isCorrect
+          ? "Excellente réponse ! 🎉"
+          : "Ce n'est pas tout à fait ça. Réessayez !",
+      },
+    }));
+  };
 
-    let isTabClicked = false;
-
-    // Function to set the initial state
-    const initializeSlider = () => {
-      if (slider && tabs.length > 0) {
-        const tabWidth = tabs[0].offsetWidth;
-        slider.style.width = `${tabWidth}px`;
-        slider.style.left = `${tabs[0].offsetLeft}px`;
-      }
-    };
-
-    initializeSlider(); // Initialize on component mount
-
-    const handleTabClick = (index) => {
-      if (!isTabClicked) {
-        if (welcomeMessage) welcomeMessage.style.display = "none";
-        isTabClicked = true;
-      }
-
-      tabs.forEach((tab, i) => {
-        tab.classList.remove("active");
-        contents[i].classList.remove("active");
-        contents[i].style.display = "none"; // Hide all contents
-      });
-
-      tabs[index].classList.add("active");
-      contents[index].classList.add("active");
-      contents[index].style.display = "flex"; // Show the active content
-
-      if (slider) {
-        const tabWidth = tabs[index].offsetWidth;
-        slider.style.width = `${tabWidth}px`;
-        slider.style.left = `${tabs[index].offsetLeft}px`;
-        slider.style.backgroundColor = "blue";
-      }
-    };
-
-    tabs.forEach((tab, index) => {
-      tab.addEventListener("click", () => handleTabClick(index));
-    });
-
-    // Cleanup event listeners when the component unmounts
-    return () => {
-      tabs.forEach((tab, index) => {
-        tab.removeEventListener("click", () => handleTabClick(index));
-      });
-    };
-  }, []); // This will run on mount and whenever the component is updated
+  const currentQuiz = quizData[activeTabIndex];
+  const userChoice = selectedAnswers[activeTabIndex];
+  const userFeedback = feedback[activeTabIndex];
 
   return (
-    <>
-      <nav className="nav-slider container">Welcome to Website Deploy Page</nav>
-
-      <div className="container container-main">
-        <div className="tabs">
-          {["tab1", "tab2", "tab3"].map((tabName, index) => (
-            <button
-              key={index}
-              className="tab"
-              data-target={`content${index + 1}`}
-              ref={(el) => (tabsRef.current[index] = el)}
-            >
-              {tabName}
-            </button>
-          ))}
-          <div className="slider" ref={sliderRef}></div>
-        </div>
-        <div className="contents">
-          <div className="welcome-message" ref={welcomeMessageRef}>
-            Welcome
-          </div>
-          <div
-            key={0}
-            className="content"
-            id="content1"
-            ref={(el) => (contentsRef.current[0] = el)}
+    <div className="slider-wrapper">
+      {/* Tab Navigation Header */}
+      <div className="tabs-container" role="tablist" aria-label="Onglets de quiz">
+        {quizData.map((quiz, index) => (
+          <button
+            key={quiz.id}
+            role="tab"
+            aria-selected={activeTabIndex === index}
+            className={`tab-item ${activeTabIndex === index ? "active" : ""}`}
+            onClick={() => setActiveTabIndex(index)}
           >
-            content1
-          </div>
-          <div
-            key={1}
-            className="content"
-            id="content2"
-            ref={(el) => (contentsRef.current[1] = el)}
-          >
-            Content 2
-          </div>
-          <div
-            key={2}
-            className="content"
-            id="content3"
-            ref={(el) => (contentsRef.current[2] = el)}
-          >
-            Content 3
-          </div>
-        </div>
+            {quiz.title}
+          </button>
+        ))}
+        {/* Dynamic sliding indicator pill */}
+        <div
+          className="sliding-indicator"
+          style={{
+            width: `${100 / quizData.length}%`,
+            left: `${(activeTabIndex * 100) / quizData.length}%`,
+          }}
+        />
       </div>
 
-      <div className="container footer">© Copyright</div>
-    </>
+      {/* Tab Content Box */}
+      <div className="tab-card">
+        <div className="tab-card-header">
+          <span className="quiz-badge">{currentQuiz.badge}</span>
+          <span className="quiz-progress">
+            Question {activeTabIndex + 1} sur {quizData.length}
+          </span>
+        </div>
+
+        <h3 className="quiz-question">{currentQuiz.question}</h3>
+
+        <div className="options-grid">
+          {currentQuiz.options.map((option, idx) => {
+            const isSelected = userChoice === idx;
+            const isCorrect = idx === currentQuiz.answerIndex;
+            let optionClass = "option-btn";
+
+            if (isSelected) {
+              optionClass += isCorrect ? " correct" : " incorrect";
+            }
+
+            return (
+              <button
+                key={idx}
+                type="button"
+                className={optionClass}
+                onClick={() => handleSelectOption(activeTabIndex, idx)}
+              >
+                <span className="option-indicator">
+                  {String.fromCharCode(65 + idx)}
+                </span>
+                <span className="option-text">{option}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Feedback area */}
+        {userFeedback && (
+          <div
+            className={`feedback-box ${
+              userFeedback.isCorrect ? "feedback-success" : "feedback-error"
+            }`}
+          >
+            <p className="feedback-title">{userFeedback.message}</p>
+            <p className="feedback-explanation">{currentQuiz.explanation}</p>
+          </div>
+        )}
+      </div>
+
+      {/* Pagination Controls */}
+      <div className="slider-controls">
+        <button
+          type="button"
+          className="btn btn-secondary btn-sm"
+          disabled={activeTabIndex === 0}
+          onClick={() => setActiveTabIndex((prev) => Math.max(0, prev - 1))}
+        >
+          &larr; Pr&eacute;c&eacute;dent
+        </button>
+
+        <div className="dot-indicators">
+          {quizData.map((_, i) => (
+            <button
+              key={i}
+              className={`dot ${activeTabIndex === i ? "active-dot" : ""}`}
+              onClick={() => setActiveTabIndex(i)}
+              aria-label={`Aller à la question ${i + 1}`}
+            />
+          ))}
+        </div>
+
+        <button
+          type="button"
+          className="btn btn-secondary btn-sm"
+          disabled={activeTabIndex === quizData.length - 1}
+          onClick={() =>
+            setActiveTabIndex((prev) =>
+              Math.min(quizData.length - 1, prev + 1)
+            )
+          }
+        >
+          Suivant &rarr;
+        </button>
+      </div>
+    </div>
   );
 };
 

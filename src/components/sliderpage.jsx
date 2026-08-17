@@ -1,86 +1,47 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from "react-router-dom";
 import "../styles/Sliderpage.css";
-import Slider from './slider.jsx';
-
+import Slider from "./slider.jsx";
 
 const SliderPage = () => {
   const navigate = useNavigate();
- 
-  const handleReturn = () => {
-    // Navigate to the main page
-    navigate("/");
 
-    // Trigger a page reload after navigation
-    window.location.reload();
+  const handleReturn = () => {
+    navigate("/");
   };
 
-
   return (
-    <div >
-      {/* Return to Main Page Button at the Top */}
-      <h1>Slider Page</h1>
-      <div className='btn-container'>
-      <button  className="btn-return" onClick={handleReturn} >Return to Main Page</button>
-      </div>
+    <div className="sliderpage-wrapper">
+      {/* Header bar */}
+      <header className="page-header">
+        <div className="page-header-content">
+          <button className="btn-back" onClick={handleReturn} aria-label="Retour à l'accueil">
+            <span className="back-arrow">&larr;</span> Retour &agrave; l&apos;accueil
+          </button>
+          <div className="page-breadcrumbs">
+            <Link to="/">DevLearn</Link> / <span>Quiz &amp; Slider</span>
+          </div>
+        </div>
+      </header>
 
-      
-      <Slider />
+      {/* Main Container */}
+      <main className="sliderpage-main">
+        <div className="sliderpage-hero">
+          <div className="slider-badge">Quiz Interactifs</div>
+          <h1 className="sliderpage-title">Testez vos connaissances</h1>
+          <p className="sliderpage-subtitle">
+            Naviguez entre les onglets ci-dessous pour r&eacute;pondre aux questions sur HTML, CSS et JavaScript.
+          </p>
+        </div>
+
+        {/* Dynamic Slider Component */}
+        <Slider />
+      </main>
+
+      <footer className="page-footer">
+        <p>&copy; {new Date().getFullYear()} DevLearn — Module Quiz &amp; Slider</p>
+      </footer>
     </div>
   );
 };
 
 export default SliderPage;
-
-
-
-
-
-
-// import { Link } from 'react-router-dom';
-// import "../styles/Sliderpage.css"
-// import Slider from './Slider.jsx';
-
-// const SliderPage = () => {
-//   return (
-//     <div>
-//       {/* Return to Main Page Button at the Top */}
-//       <Link to="/" className="btn-return">Return to Main Page</Link>
-
-//       <h1>Slider Page</h1>
-//       <Slider />
-//     </div>
-//   );
-// };
-
-// export default SliderPage;
-
-
-
-
-// // import { useNavigate } from 'react-router-dom';
-// import { Link } from 'react-router-dom';
-// import Slider from './Slider.jsx';  // Assuming the Slider component is being used here
-
-// const SliderPage = () => {
-//   const navigate = useNavigate();  // React Router hook to navigate programmatically
-
-//   const handleReturn = () => {
-//     // Force a quick reload of the page
-//     window.location.reload();
-//     // You can also navigate to the home page if you want:
-//     // navigate("/");
-//   };
-
-//   return (
-//     <div>
-//       {/* Return to Main Page Button at the Top */}
-//       <button onClick={handleReturn} className="btn-return">Return to Main Page</button>
-
-//       <h1>Slider Page</h1>
-//       <Slider />
-//     </div>
-//   );
-// };
-
-// export default SliderPage;
-
