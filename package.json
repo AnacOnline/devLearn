@@ -1,8 +1,9 @@
 {
-  "name": "minimalist-website",
+  "name": "devlearn",
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "homepage": "https://anaconline.github.io/devLearn/",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

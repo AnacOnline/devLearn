@@ -57,6 +57,13 @@ const Structure = () => {
     setTimeout(() => setFormSubmitted(false), 4000);
   };
 
+  // With HashRouter, using href="#id" would change the route and break navigation.
+  // Scroll to the section manually instead and keep the hash route intact.
+  const scrollToSection = (id) => (e) => {
+    e.preventDefault();
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   return (
     <div className="landing-wrapper">
       {/* Header & Navigation */}
@@ -70,7 +77,7 @@ const Structure = () => {
           <nav className="main-nav" aria-label="Navigation principale">
             <ul className="nav-links">
               <li>
-                <a href="#modules" className="nav-item">Modules</a>
+                <a href="#modules" onClick={scrollToSection("modules")} className="nav-item">Modules</a>
               </li>
               <li>
                 <Link to="/slider" className="nav-item">Quizz &amp; Tabs</Link>
@@ -79,7 +86,7 @@ const Structure = () => {
                 <Link to="/chrono" className="nav-item">Chronom&egrave;tre</Link>
               </li>
               <li>
-                <a href="#auth" className="nav-item btn-nav-cta">Connexion</a>
+                <a href="#auth" onClick={scrollToSection("auth")} className="nav-item btn-nav-cta">Connexion</a>
               </li>
             </ul>
           </nav>
@@ -96,7 +103,7 @@ const Structure = () => {
           Explorez les modules essentiels du d&eacute;veloppement web moderne. Testez vos comp&eacute;tences avec nos quiz interactifs et am&eacute;liorez votre productivit&eacute;.
         </p>
         <div className="hero-actions">
-          <a href="#modules" className="btn btn-primary">Explorer les cours</a>
+          <a href="#modules" onClick={scrollToSection("modules")} className="btn btn-primary">Explorer les cours</a>
           <Link to="/slider" className="btn btn-secondary">D&eacute;couvrir les quiz</Link>
         </div>
       </section>
@@ -242,10 +249,18 @@ const Structure = () => {
             </button>
 
             <div className="auth-links">
-              <a href="#help" className="auth-link">
+              <a
+                href="#help"
+                className="auth-link"
+                onClick={(e) => e.preventDefault()}
+              >
                 Besoin d&apos;aide pour cr&eacute;er un compte ?
               </a>
-              <a href="#reset" className="auth-link">
+              <a
+                href="#reset"
+                className="auth-link"
+                onClick={(e) => e.preventDefault()}
+              >
                 Mot de passe oubli&eacute; ?
               </a>
             </div>
